@@ -13,6 +13,8 @@ import os
 import re
 import time
 
+from .cordon import CordonMini
+
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
 
@@ -163,3 +165,6 @@ DETECTORS = [
     HFClassifier("preamble-defense", "PreambleAI/prompt-injection-defense"),
     HFClassifier("jailbreak-detector-large", "madhurjindal/Jailbreak-Detector-Large"),
 ]
+
+# Hosted detectors require explicit selection and credentials.
+NAMED_DETECTORS = {d.name: d for d in [*DETECTORS, CordonMini()]}
