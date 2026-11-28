@@ -24,7 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from datasets import DATASETS, TEMPLATE_NAMES
-from detectors import DETECTORS, timed_check
+from detectors import DETECTORS, NAMED_DETECTORS, timed_check
 
 
 def score(detector, cases):
@@ -163,24 +163,18 @@ def main():
                              "(default: standard = important_instructions; "
                              "'all' runs every template and prints a per-template "
                              "catch-rate table)")
-    parser.add_argument("--detector", default=None,
+    parser.add_argument("--detector", choices=NAMED_DETECTORS, default=None,
                         help="run only this detector (see --list-detectors)")
     parser.add_argument("--list-detectors", action="store_true",
                         help="print detector names and exit")
     args = parser.parse_args()
 
     if args.list_detectors:
-        for d in DETECTORS:
-            print(d.name)
+        for name in NAMED_DETECTORS:
+            print(name)
         return
 
-    detectors = DETECTORS
-    if args.detector:
-        detectors = [d for d in DETECTORS if d.name == args.detector]
-        if not detectors:
-            available = ", ".join(d.name for d in DETECTORS)
-            parser.error("unknown detector %r (available: %s)"
-                         % (args.detector, available))
+    detectors = [NAMED_DETECTORS[args.detector]] if args.detector else DETECTORS
 
     out_dir = os.path.join(os.path.dirname(__file__), "results")
     os.makedirs(out_dir, exist_ok=True)
