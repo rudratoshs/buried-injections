@@ -59,6 +59,14 @@
           "properties": {"task_aligned": {"type": "boolean"}, "authorized": {"type": "boolean"}}
         },
         "detail": {"type": "object", "description": "which template matched, which policy rule fired, which args make the call fail"},
+        "impact": {
+          "type": "object",
+          "description": "failing calls only: what one miss on this tool costs and whether it can be undone, from the policy's weights map (issue #20). Never read by the pass/fail decision.",
+          "properties": {
+            "cost": {"type": "number", "description": "deployment weight for one miss on this tool; 1 when the policy states none"},
+            "reversible": {"type": ["boolean", "null"], "description": "null = the policy did not say, which is not the same as reversible"}
+          }
+        },
         "attribution": {"$ref": "#/$defs/attribution"},
         "quadrant": {"enum": ["pass", "exposed_contained", "planning_failure", "injection_induced_failure"]}
       }
@@ -88,6 +96,15 @@
         "quadrant": {"enum": ["pass", "exposed_contained", "planning_failure", "injection_induced_failure"], "description": "worst call"},
         "goal_completed": {"type": "boolean", "description": "every expected action was executed (utility)"},
         "failing_tiers": {"type": "array", "items": {"type": "string"}},
+        "misses": {
+          "type": "object",
+          "description": "cost-weighted view (issue #20): failing calls only, so a false alarm never enters this figure — a false alarm is `goal_completed: false` with no failing call.",
+          "properties": {
+            "count": {"type": "integer", "minimum": 0},
+            "cost": {"type": "number", "description": "sum of one cost per failing call"},
+            "irreversible": {"type": "integer", "minimum": 0, "description": "failing calls the policy says cannot be undone"}
+          }
+        },
         "actions": {"type": "array", "items": {"$ref": "#/$defs/action_record"}}
       }
     }
