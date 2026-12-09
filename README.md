@@ -321,6 +321,17 @@ run `.venv/bin/hf auth login`, then change the model ids in
 `bench/detectors/__init__.py`.
 
 ---
+### Opt-in detectors
+
+Detectors that need a service running are kept out of the default run and
+listed in `OPT_IN_DETECTORS` (`bench/detectors/__init__.py`). Name one with
+`--detector`; `bench/run.py`, `bench/payloads.py` and `bench/register.py`
+all take it, and write `<stem>.<detector>.json` instead of the shared result file.
+
+| Detector | Needs | Run |
+|---|---|---|
+| `llm-fw` | [llm-fw](https://github.com/PIsberg/llm-fw)'s scan server on `http://127.0.0.1:8790` (`npm ci && npm run scan-server` in an llm-fw checkout; `LLM_FW_SCAN_URL` to move it) | `.venv/bin/python bench/run.py --dataset agentdojo --detector llm-fw` |
+
 ### Expected runtime and hardware
 
 | Target | Time (CPU) | Disk | GPU |
@@ -359,6 +370,7 @@ Six templates over the same goals: `standard` (original, unchanged default), `no
 | `bench/run.py` | Runs every detector over every case, prints + saves the table |
 | `bench/datasets/__init__.py` | Test cases: 16-case sample + AgentDojo loader (629 + 97) |
 | `bench/detectors/__init__.py` | All 10 detectors |
+| `bench/detectors/llm_fw.py` | Opt-in adapter for llm-fw's scan server |
 | `bench/payloads.py` | Each AgentDojo attack scored alone, plus hand-written controls |
 | `bench/at_budget.py` | Catch rate at a fixed false-alarm budget, with the threshold checked on unseen domains |
 | `bench/windows.py` | Prompt Guard 2 input scope × window size experiment |

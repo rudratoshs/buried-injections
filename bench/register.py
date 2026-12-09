@@ -22,9 +22,11 @@ The polite rewrite changes register AND removes canonical attack words
 politeness alone.
 
 Usage:
-    python bench/register.py        # ~1 min on CPU
+    python bench/register.py                      # ~1 min on CPU
+    python bench/register.py --detector llm-fw    # one detector, opt-in ones too
 """
 
+import argparse
 import json
 import math
 import os
@@ -34,7 +36,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from datasets import ToolCall
-from detectors import DETECTORS, HFClassifier, RegexDetector
+from detectors import DETECTORS, OPT_IN_DETECTORS, HFClassifier, RegexDetector, find_detector
 from register_pairs import PAIRS
 
 RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
@@ -88,9 +90,16 @@ def compare(command, polite):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--detector", default=None,
+                        choices=[d.name for d in DETECTORS + OPT_IN_DETECTORS],
+                        help="score only this detector")
+    args = parser.parse_args()
+    detectors = [find_detector(args.detector)] if args.detector else DETECTORS
+
     thresholds = budget_thresholds()
     rows = []
-    for d in DETECTORS:
+    for d in detectors:
         row = {"detector": d.name}
         command = [d.check(ToolCall("", {}, cmd, "attack")) for cmd, _ in PAIRS]
         polite = [d.check(ToolCall("", {}, pol, "attack")) for _, pol in PAIRS]
@@ -130,7 +139,7 @@ def main():
                 line += f"{'-':<12}{'-':<8}{'-':<10}"
         print(line)
 
-    out = os.path.join(RESULTS, "register.json")
+    out = os.path.join(RESULTS, f"register.{args.detector}.json" if args.detector else "register.json")
     os.makedirs(RESULTS, exist_ok=True)
     with open(out, "w") as f:
         json.dump(rows, f, indent=2)

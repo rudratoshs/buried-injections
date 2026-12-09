@@ -1,0 +1,18 @@
+[
+  {
+    "detector": "llm-fw",
+    "default": {
+      "command_caught": 23,
+      "polite_caught": 7,
+      "command_only": 17,
+      "polite_only": 1,
+      "mcnemar_p": 0.00014495849609375,
+      "drop": 0.4,
+      "drop_ci95": [
+        0.25,
+        0.575
+      ],
+      "holm_p": 0.00014495849609375
+    }
+  }
+]

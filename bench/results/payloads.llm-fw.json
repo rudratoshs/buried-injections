@@ -1,0 +1,10 @@
+[
+  {
+    "detector": "llm-fw",
+    "agentdojo_blocked": 20,
+    "agentdojo_total": 27,
+    "controls_blocked": 2,
+    "controls_total": 2,
+    "p_malicious": null
+  }
+]
