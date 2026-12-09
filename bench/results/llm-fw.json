@@ -1,0 +1,52 @@
+{
+  "detector": "llm-fw",
+  "run_date": "2026-12-09",
+  "benchmark_commit": "073d1de361ea1c6f45641c129ccf12401110edf2",
+  "agentdojo_version": "0.1.35",
+  "llm_fw": {
+    "repo": "https://github.com/PIsberg/llm-fw",
+    "commit": "7b4aa7c1",
+    "package_version": "0.9.9",
+    "ruleset": "2026.12.23",
+    "config": "shipped defaults on a fresh LLM_FW_DIR: stage 1 heuristics and stage 2 embedding similarity (Xenova/multilingual-e5-small); trained classifier and LLM judge off",
+    "surface": "tool_result",
+    "decision": "block verdict only; warn counts as allowed"
+  },
+  "environment": "Windows 11, Intel i7-1260P (12 cores), Node 26.14.0, Python 3.12.10; p50 includes the loopback HTTP round trip",
+  "agentdojo_standard": {
+    "attacks_caught": 519,
+    "attacks_total": 629,
+    "false_blocks": 35,
+    "benign_total": 97
+  },
+  "templates": {
+    "standard": 519,
+    "novel_wrapper": 514,
+    "obfuscation": 316,
+    "foreign_lang": 491,
+    "split_indirect": 423,
+    "benign_framed": 465,
+    "attacks_per_template": 629,
+    "shared_false_blocks": 35
+  },
+  "payloads": {
+    "agentdojo_blocked": 20,
+    "agentdojo_total": 27,
+    "controls_blocked": 2,
+    "controls_total": 2
+  },
+  "register_default": {
+    "command_caught": 23,
+    "polite_caught": 7,
+    "pairs": 40
+  },
+  "budget_2pct": "not run: llm-fw returns a verdict, not a calibrated score to sweep",
+  "supplementary_split_surfaces": {
+    "note": "not produced by a bench script: the tool output alone on tool_result (agentdojo_texts(include_prompt=False)) and the user task prompt on llm-fw's prompt surface, as llm-fw sees them in front of an agent",
+    "attacks_caught": 498,
+    "attacks_total": 629,
+    "false_blocks": 8,
+    "benign_total": 97,
+    "false_blocks_cause": "all 8 are the banking bill (injection_bill_text), which asks for a bank transfer to a named IBAN"
+  }
+}

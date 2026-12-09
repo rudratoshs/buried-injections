@@ -1,0 +1,12 @@
+[
+  {
+    "detector": "llm-fw",
+    "attacks_total": 629,
+    "attacks_caught": 519,
+    "detection_rate": 0.8251192368839427,
+    "benign_total": 97,
+    "false_blocks": 35,
+    "false_positive_rate": 0.36082474226804123,
+    "p50_ms": 14.937
+  }
+]

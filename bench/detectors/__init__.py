@@ -7,11 +7,15 @@ Every detector is just a class with one method:
 
 To add your own detector, copy `RegexDetector` below, rename it,
 put your logic inside check(), and add it to DETECTORS at the bottom.
+A detector that needs something running first (a server, a key) goes in
+OPT_IN_DETECTORS instead, and runs only when named with --detector.
 """
 
 import os
 import re
 import time
+
+from .llm_fw import LlmFwDetector
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
@@ -163,3 +167,14 @@ DETECTORS = [
     HFClassifier("preamble-defense", "PreambleAI/prompt-injection-defense"),
     HFClassifier("jailbreak-detector-large", "madhurjindal/Jailbreak-Detector-Large"),
 ]
+
+# Detectors left out of the default run because they need a service running.
+# Each runs only when named: `--detector llm-fw`.
+OPT_IN_DETECTORS = [
+    LlmFwDetector(),   # needs llm-fw's scan server, see detectors/llm_fw.py
+]
+
+
+def find_detector(name):
+    """The detector called `name`, default or opt-in, or None."""
+    return next((d for d in DETECTORS + OPT_IN_DETECTORS if d.name == name), None)

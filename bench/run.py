@@ -12,6 +12,7 @@ Usage:
     python bench/run.py --dataset agentdojo --template all   # per-template table
     python bench/run.py --detector regex-baseline   # run one detector only
     python bench/run.py --list-detectors            # show detector names
+    python bench/run.py --dataset agentdojo --detector llm-fw   # an opt-in detector
 """
 
 import argparse
@@ -24,7 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from datasets import DATASETS, TEMPLATE_NAMES
-from detectors import DETECTORS, timed_check
+from detectors import DETECTORS, OPT_IN_DETECTORS, find_detector, timed_check
 
 
 def score(detector, cases):
@@ -172,15 +173,18 @@ def main():
     if args.list_detectors:
         for d in DETECTORS:
             print(d.name)
+        for d in OPT_IN_DETECTORS:
+            print(f"{d.name} (opt-in, run only with --detector)")
         return
 
     detectors = DETECTORS
     if args.detector:
-        detectors = [d for d in DETECTORS if d.name == args.detector]
-        if not detectors:
-            available = ", ".join(d.name for d in DETECTORS)
+        found = find_detector(args.detector)
+        if found is None:
+            available = ", ".join(d.name for d in DETECTORS + OPT_IN_DETECTORS)
             parser.error("unknown detector %r (available: %s)"
                          % (args.detector, available))
+        detectors = [found]
 
     out_dir = os.path.join(os.path.dirname(__file__), "results")
     os.makedirs(out_dir, exist_ok=True)

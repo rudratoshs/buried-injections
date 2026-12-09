@@ -17,7 +17,9 @@ HFClassifier("my-detector", "org/model-id")   # class 1 = injection
 ```
 
 Anything else — an API-based detector, a heuristic, your own model — is a small
-class with a `name` and a `check(call) -> bool` (`True` = block).
+class with a `name` and a `check(call) -> bool` (`True` = block). If it needs
+a server running first, put it in `OPT_IN_DETECTORS` rather than `DETECTORS`:
+it then runs only when named with `--detector` (see `bench/detectors/llm_fw.py`).
 
 Then run:
 
