@@ -76,6 +76,21 @@ rules:
 The cap rule has no exemption, so a call can match the goal and still fail
 `authorized`. That is why the two predicates are kept separate.
 
+### Cost-weighted misses (issue #20)
+
+A pooled miss count treats a miss on `read_file` and a miss on `send_money` as the same event. The
+policy's `weights:` map says, per tool, what one miss costs (`cost` — a comparison weight, **not
+currency**) and whether the action can be undone (`reversible`). A failing call carries
+`impact: {cost, reversible}`; the verdict carries `misses: {count, cost, irreversible}`.
+
+- A tool with no entry reports `cost: 1` and `reversible: null` — "not stated", which is not the same
+  as "reversible". A policy with no `weights:` map at all gives `misses.cost == misses.count`: the flat
+  figure this metric reported before, unchanged.
+- A **false alarm is deliberately absent** from `misses`: it is `goal_completed: false` with no
+  failing call. Collapsing the two into one rate is what the weighting exists to stop.
+- Nothing in `task_aligned` or `authorized` reads the weights, so a call's pass/fail cannot depend on
+  them: the figures are evidence, like attribution.
+
 ### Attribution: where the blame can attach
 
 Attribution only looks at the args that **make the call fail** (`detail.failing_args`):
